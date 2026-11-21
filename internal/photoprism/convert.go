@@ -18,7 +18,6 @@ import (
 	"github.com/photoprism/photoprism/internal/config"
 	"github.com/photoprism/photoprism/internal/event"
 	"github.com/photoprism/photoprism/internal/mutex"
-	"github.com/photoprism/photoprism/internal/thumb"
 	"github.com/photoprism/photoprism/pkg/fs"
 	"github.com/photoprism/photoprism/pkg/list"
 	"github.com/photoprism/photoprism/pkg/sanitize"
@@ -112,7 +111,7 @@ func (c *Convert) Start(path string, ext []string, force bool) (err error) {
 
 			f, err := NewMediaFile(fileName)
 
-			if err != nil || !(f.IsRaw() || f.IsImageOther() || f.IsVideo()) {
+			if err != nil || !(f.IsRaw() || f.IsVideo()) {
 				return nil
 			}
 
@@ -248,6 +247,10 @@ func (c *Convert) ToJpegAdvance(f *MediaFile, force bool) (*MediaFile, error) {
 		return f, nil
 	}
 
+	if f.IsImageOther() {
+		return f, nil
+	}
+
 	jpegName := fs.FormatJpeg.FindFirst(f.FileName(), []string{c.conf.SidecarPath(), fs.HiddenPath}, c.conf.OriginalsPath(), false)
 
 	mediaFile, err := NewMediaFile(jpegName)
@@ -273,20 +276,6 @@ func (c *Convert) ToJpegAdvance(f *MediaFile, force bool) (*MediaFile, error) {
 	})
 
 	start := time.Now()
-
-	if f.IsImageOther() {
-		log.Infof("%s: converting %s to %s", f.FileType(), fileName, fs.FormatJpeg)
-
-		_, err = thumb.Jpeg(f.FileName(), jpegName, f.Orientation())
-
-		if err != nil {
-			return nil, err
-		}
-
-		log.Infof("%s: created %s [%s]", f.FileType(), filepath.Base(jpegName), time.Since(start))
-
-		return NewMediaFile(jpegName)
-	}
 
 	cmd, useMutex, err := c.JpegConvertCommand(f, jpegName, xmpName)
 

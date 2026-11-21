@@ -849,15 +849,15 @@ func (m *MediaFile) HasJpeg() bool {
 }
 
 func (m *MediaFile) NeedsConvert() bool {
-	return m.IsMedia() && !m.HasJpeg() && !m.IsHEIF()
+	return m.IsMedia() && !m.HasJpeg() && !m.IsHEIF() && !m.IsImageOther()
 }
 
 func (m *MediaFile) NeedsThumb() bool {
-	return m.IsJpeg() || m.IsHEIF()
+	return m.IsJpeg() || m.IsHEIF() || m.IsImageOther()
 }
 
 func (m *MediaFile) MediaFileForThumb() (*MediaFile, error) {
-	if m.IsHEIF() {
+	if m.IsHEIF() || m.IsImageOther() {
 		return m, nil
 	}
 	return m.Jpeg()

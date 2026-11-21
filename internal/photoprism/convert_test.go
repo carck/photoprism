@@ -27,6 +27,21 @@ func TestConvert_ToJpeg(t *testing.T) {
 	conf.InitializeTestData(t)
 	convert := NewConvert(conf)
 
+	t.Run("tweethog.png", func(t *testing.T) {
+		fileName := filepath.Join(conf.ExamplesPath(), "tweethog.png")
+		mf, err := NewMediaFile(fileName)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		result, err := convert.ToJpeg(mf)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		assert.Equal(t, mf.FileName(), result.FileName())
+	})
+
 	t.Run("gopher-video.mp4", func(t *testing.T) {
 		fileName := filepath.Join(conf.ExamplesPath(), "gopher-video.mp4")
 		outputName := filepath.Join(conf.SidecarPath(), conf.ExamplesPath(), "gopher-video.mp4.jpg")

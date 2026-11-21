@@ -281,14 +281,14 @@ func (ind *Index) MediaFile(m *MediaFile, o IndexOptions, originalName, photoUID
 	// Clear (previous) file error.
 	file.FileError = ""
 
-	// Flag first JPEG as primary file for this photo.
+	// Flag the first supported image file as primary for this photo.
 	if !file.FilePrimary {
 		if photoExists {
-			if res := entity.UnscopedDb().Where("photo_id = ? AND file_primary = 1 AND file_type in ('jpg','heif') AND file_error = ''", photo.ID).First(&primaryFile); res.Error != nil {
-				file.FilePrimary = m.IsJpeg() || m.IsHEIF()
+			if res := entity.UnscopedDb().Where("photo_id = ? AND file_primary = 1 AND file_error = ''", photo.ID).First(&primaryFile); res.Error != nil {
+				file.FilePrimary = m.IsJpeg() || m.IsHEIF() || m.IsImageOther()
 			}
 		} else {
-			file.FilePrimary = m.IsJpeg() || m.IsHEIF()
+			file.FilePrimary = m.IsJpeg() || m.IsHEIF() || m.IsImageOther()
 		}
 	}
 

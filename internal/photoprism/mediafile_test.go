@@ -1462,6 +1462,36 @@ func TestMediaFile_HasJpeg(t *testing.T) {
 	})
 }
 
+func TestMediaFile_NeedsConvertAndThumb(t *testing.T) {
+	conf := config.TestConfig()
+
+	t.Run("PNG", func(t *testing.T) {
+		mediaFile, err := NewMediaFile(conf.ExamplesPath() + "/tweethog.png")
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		assert.False(t, mediaFile.NeedsConvert())
+		assert.True(t, mediaFile.NeedsThumb())
+
+		thumbFile, err := mediaFile.MediaFileForThumb()
+		if err != nil {
+			t.Fatal(err)
+		}
+		assert.Equal(t, mediaFile.FileName(), thumbFile.FileName())
+	})
+
+	t.Run("JPEG", func(t *testing.T) {
+		mediaFile, err := NewMediaFile(conf.ExamplesPath() + "/ferriswheel_colorful.jpg")
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		assert.False(t, mediaFile.NeedsConvert())
+		assert.True(t, mediaFile.NeedsThumb())
+	})
+}
+
 func TestMediaFile_Jpeg(t *testing.T) {
 	t.Run("Random.docx", func(t *testing.T) {
 		conf := config.TestConfig()
