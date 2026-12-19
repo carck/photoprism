@@ -200,7 +200,8 @@ func (m File) Changed(fileSize int64, modTime time.Time) bool {
 	}
 
 	// Modification time has changed.
-	if m.ModTime == modTime.Unix() {
+	diff := m.ModTime - modTime.Unix()
+	if diff > -5 && diff < 5 {
 		return false
 	}
 

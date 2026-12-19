@@ -20,32 +20,32 @@ func Delete(p entity.Photo) error {
 		return err
 	}
 
-	go func(){
-	// Delete related files.
-	for _, file := range files {
-		fileName := FileName(file.FileRoot, file.FileName)
+	go func() {
+		// Delete related files.
+		for _, file := range files {
+			fileName := FileName(file.FileRoot, file.FileName)
 
-		log.Debugf("delete: removing file %s", sanitize.Log(file.FileName))
+			log.Debugf("delete: removing file %s", sanitize.Log(file.FileName))
 
-		if f, err := NewMediaFile(fileName); err == nil {
-			if sidecarJson := f.SidecarJsonName(); fs.FileExists(sidecarJson) {
-				log.Debugf("delete: removing json sidecar %s", sanitize.Log(filepath.Base(sidecarJson)))
-				logWarn("delete", os.Remove(sidecarJson))
+			if f, err := NewMediaFile(fileName); err == nil {
+				if sidecarJson := f.SidecarJsonName(); fs.FileExists(sidecarJson) {
+					log.Debugf("delete: removing json sidecar %s", sanitize.Log(filepath.Base(sidecarJson)))
+					logWarn("delete", os.Remove(sidecarJson))
+				}
+
+				logWarn("delete", f.RemoveSidecars())
 			}
 
-			logWarn("delete", f.RemoveSidecars())
+			if fs.FileExists(fileName) {
+				logWarn("delete", os.Remove(fileName))
+			}
 		}
 
-		if fs.FileExists(fileName) {
-			logWarn("delete", os.Remove(fileName))
+		// Remove sidecar backup.
+		if fs.FileExists(yamlFileName) {
+			log.Debugf("delete: removing yaml sidecar %s", sanitize.Log(filepath.Base(yamlFileName)))
+			logWarn("delete", os.Remove(yamlFileName))
 		}
-	}
-
-	// Remove sidecar backup.
-	if fs.FileExists(yamlFileName) {
-		log.Debugf("delete: removing yaml sidecar %s", sanitize.Log(filepath.Base(yamlFileName)))
-		logWarn("delete", os.Remove(yamlFileName))
-	}
 	}()
 
 	return nil
